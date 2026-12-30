@@ -99,7 +99,7 @@ On Ubuntu, the installer sets this option every time, also when you update FileM
 
 | Option | Default | Description | Since |
 |--------|---------|-------------|-------|
-| `Security Check` | 1 | 1 = warn about an outdated Apache web server and ask whether to continue. Set to 0 for unattended installations | FMS 22.0.2, 21.1.6 and 20.3.5 |
+| `Security Check` | 1 | 1 = warn about an outdated web server and ask whether to continue. Set to 0 for unattended installations | FMS 22.0.2, 21.1.6 and 20.3.5 |
 | `Swap File Size` | (empty) | Size of the swap file to create, for example `2G`. Empty = no swap file is created. Ignored if the machine already has swap space | FMS 2024 (21.0) |
 | `Swappiness` | 1 | How readily Linux moves memory to the swap file, from 0 to 200. Only used when the installer creates a swap file. The default was 10 before FMS 26.1.1. See the [Linux kernel documentation](https://docs.kernel.org/admin-guide/sysctl/vm.html#swappiness) | FMS 2024 (21.0) |
 | `Preserve Firewall` | 0 | 1 = leave the firewall as it is. 0 = a fresh installation turns on ufw. See [Preserve Firewall](#preserve-firewall) | FMS 26.0.1 |
@@ -123,23 +123,33 @@ With `Preserve Firewall=0`, or without this option, a fresh installation turns o
 | 26.0.3 (September 2026) | `Accessible Keyboard Navigation` and `Hide Accessible Keyboard Navigation` are new (all platforms) |
 | 26.1.1 (December 2026) | The default for `Swappiness` is 1 instead of 10 (Ubuntu) |
 
-### Options That You Can Only Set With the File
+### Options That Are Missing From the Installer
 
-The installer has no dialog, checkbox, or question for these options. If you install or upgrade interactively without an Assisted Install file, you get the installer's default.
+The installer has no dialog, checkbox, or question for these options. The Assisted Install file is the only way to set them during the installation. If you install or upgrade interactively without an Assisted Install file, you get the installer's default.
 
-| Option | Platform | Without the file |
-|--------|----------|------------------|
-| `Filter Databases` | All | On. You can change it later in the Admin Console |
-| `Use HTTPS Tunneling` | All | Off. You can change it later in the Admin Console |
-| `Remove Sample Database` | All | A new installation has the sample database |
-| `Remove Desktop Shortcut` | All | A new installation adds the shortcut |
-| `Accessible Keyboard Navigation` | All | Off. You can change it later in the Admin Console |
-| `Hide Accessible Keyboard Navigation` | All | The setting is visible in the Admin Console |
-| `Disable 8dot3 Name Creation` | Windows | 8.3 short names are turned off |
-| `Swap File Size` | Ubuntu | The installer asks whether to create a swap file, and picks the size itself |
-| `Swappiness` | Ubuntu | 1 |
-| `Security Check` | Ubuntu | The installer checks the version of Apache, and asks whether to continue if it is outdated |
-| `Preserve Firewall` | Ubuntu | A new installation turns on ufw. The installer only asks first if firewalld is running |
+For some of the options, FileMaker Server has a setting that you can change after the installation. The last three columns show whether you can do that in the Admin Console, with the `fmsadmin` command line interface (CLI), or through the Admin API.
+
+| Option | Platform | Without the file | Admin Console | CLI | Admin API |
+|--------|----------|------------------|---------------|-----|-----------|
+| `Preserve Firewall` | Ubuntu | A new installation turns on ufw. The installer only asks first if firewalld is running | No | No | No |
+| `Accessible Keyboard Navigation` | All | Off | **Yes** | No | No |
+| `Hide Accessible Keyboard Navigation` | All | The setting is visible in the Admin Console | No | No | No |
+| `Filter Databases` | All | On | **Yes** | No | **Yes** |
+| `Use HTTPS Tunneling` | All | Off | **Yes** | **Yes** | **Yes** |
+| `Remove Sample Database` | All | A new installation has the sample database | **Yes** | **Yes** | **Yes** |
+| `Remove Desktop Shortcut` | All | A new installation adds the shortcut | No | No | No |
+| `Disable 8dot3 Name Creation` | Windows | 8.3 short names are turned off | No | No | No |
+| `Swap File Size` | Ubuntu | The installer asks whether to create a swap file, and picks the size itself | No | No | No |
+| `Swappiness` | Ubuntu | 1 | No | No | No |
+| `Security Check` | Ubuntu | The installer asks whether to continue when it finds an outdated web server | No | No | No |
+
+You can use the CLI and the Admin API in a script, to change these settings right after the installation:
+
+- **Database filter**: use the Admin API call `/fmclients/databasevisibility`. The CLI has no command for the database filter.
+- **HTTPS tunneling**: use the Admin API call `/fmclients/httpstunneling`, or `fmsadmin set serverprefs EnableHttpProtocolNetwork=true`. With both, restart FileMaker Server afterwards. The Claris documentation doesn't mention this CLI preference, so test the command before you rely on it.
+- **Sample database**: close the file, then remove it with `fmsadmin remove`, through the Admin API, or in the Admin Console. FileMaker Server moves the file to the `Removed_by_FMS` folder, so the file stays on the disk until you delete it yourself.
+
+You can only change Accessible Keyboard Navigation in the Admin Console, not in a script. For the options with **No** in all three columns, FileMaker Server has no setting that you can change afterwards. The firewall, the 8.3 short names, the swap file, and the swappiness are settings of the operating system, so change them there.
 
 ### What an Upgrade Does With the File
 
