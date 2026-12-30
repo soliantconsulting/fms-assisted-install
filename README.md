@@ -146,7 +146,7 @@ For some of the options, FileMaker Server has a setting that you can change afte
 You can use the CLI and the Admin API in a script, to change these settings right after the installation:
 
 - **Database filter**: use the Admin API call `/fmclients/databasevisibility`. The CLI has no command for the database filter.
-- **HTTPS tunneling**: use the Admin API call `/fmclients/httpstunneling`, or `fmsadmin set serverprefs EnableHttpProtocolNetwork=true`. With both, restart FileMaker Server afterwards. The Claris documentation doesn't mention this CLI preference, so test the command before you rely on it.
+- **HTTPS tunneling**: use the Admin API call `/fmclients/httpstunneling`, or `fmsadmin set serverprefs EnableHttpProtocolNetwork=true`. With both, restart FileMaker Server afterwards. To see the current value, use `fmsadmin get serverprefs`.
 - **Sample database**: close the file, then remove it with `fmsadmin remove`, through the Admin API, or in the Admin Console. FileMaker Server moves the file to the `Removed_by_FMS` folder, so the file stays on the disk until you delete it yourself.
 
 You can only change Accessible Keyboard Navigation in the Admin Console, not in a script. For the options with **No** in all three columns, FileMaker Server has no setting that you can change afterwards. The firewall, the 8.3 short names, the swap file, and the swappiness are settings of the operating system, so change them there.
