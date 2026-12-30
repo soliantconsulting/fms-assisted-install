@@ -31,3 +31,7 @@ Load Previous Configuration=0
 Filter Databases=1
 
 Use HTTPS Tunneling=0
+
+Accessible Keyboard Navigation=0
+
+Hide Accessible Keyboard Navigation=0

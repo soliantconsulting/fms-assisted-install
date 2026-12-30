@@ -9,7 +9,9 @@ For detailed information about assisted installation, refer to the official Clar
 - `macOS/Assisted Install.txt` - macOS-specific configuration
 - `Ubuntu/Assisted Install.txt` - Ubuntu/Linux-specific configuration  
 - `Windows/Assisted Install.txt` - Windows-specific configuration
-- `assisted_installer_unified.txt` - Unified configuration containing all options
+- `unified/Assisted Install.txt` - Unified configuration containing all options, for use on any platform
+
+The files are up to date with FileMaker Server 26.1.1 (December 2026). For what changed, see [Changes since FileMaker Server 22.0.4](#changes-since-filemaker-server-2204).
 
 ## File Location Requirements
 
@@ -19,53 +21,135 @@ The Assisted Install.txt file must be placed in the correct location for each pl
 - **macOS**: Assisted Install.txt must be in the same folder as the FileMaker Server installer application during installation  
 - **Linux**: Assisted Install.txt must be in the same folder as the FileMaker Server DEB installer during installation, and the FM_ASSISTED_INSTALL variable must contain the full path to that folder.
 
-**Note**: The Assisted Install.txt file is cross-platform compatible. The same file can be used for installing on Windows, macOS, and Linux systems.
+**Note**: The unified file can be used to install on Windows, macOS, and Linux. An option that doesn't apply to a platform is skipped. On Ubuntu, the installer prints "Unknown setting" for each of those options and continues.
+
+### Line endings and encoding
+
+On Ubuntu, the file must be plain text (ASCII or UTF-8 without a byte order mark) with Unix line endings (LF). The Ubuntu installer rejects a file with Windows line endings (CRLF) or in UTF-16 as "not a valid assisted configuration file".
+
+- `unified/Assisted Install.txt` and `Ubuntu/Assisted Install.txt` have Unix line endings. Keep them that way when you edit them on Windows.
+- `Windows/Assisted Install.txt` is UTF-16, the same as the file that comes with the Windows installer. Don't use that one on Ubuntu.
+
+### Order of the options
+
+The order matters in two places on Ubuntu:
+
+- `Swap File Size` has to come before `Swappiness`, otherwise `Swappiness` is ignored.
+- `License Accepted` has to come before `Deployment Options` when you use `Deployment Options=3`, because the installer stops reading the file at that value.
+
+The files in this repository have the right order.
 
 ## Configuration Options
 
+"Default" is the value in the file that comes with FileMaker Server 26.1.1. "Since" is the first version of FileMaker Server that has the option.
+
 ### Common Options (All Platforms)
 
-These options are available across macOS, Ubuntu, and Windows:
+| Option | Default | Description | Since |
+|--------|---------|-------------|-------|
+| `License Accepted` | 0 | Set to 1 to accept the FileMaker Server license agreement. Required for a silent installation | FMS 18 |
+| `Deployment Options` | 0 | What to install: see [Deployment Options](#deployment-options) | 0 and 1: FMS 19.4 or earlier. 2 and 3: FMS 26.0.1 |
+| `FileMaker Server User` | 0 | The operating system account that runs FileMaker Server. 0 = the default account, 1 = another account. See [FileMaker Server User](#filemaker-server-user) before you use 1 | Windows, macOS: FMS 19.4 or earlier. Ubuntu: FMS 26.0.1 |
+| `Admin Console User` | (empty) | User name for the Admin Console. On Windows and macOS, an empty value becomes `admin` | - |
+| `Admin Console Password` | (empty) | Password for the Admin Console | - |
+| `Admin Console PIN` | (empty) | Four-digit PIN to reset the Admin Console password from the command line | - |
+| `License Certificate Path` | (empty) | Full path to the license certificate file (.fmcert) | - |
+| `Remove Sample Database` | 0 | Set to 1 to leave out the sample database | Windows, macOS: FMS 19.4 or earlier. Ubuntu: FMS 19.6 |
+| `Remove Desktop Shortcut` | 0 | Set to 1 to leave out the desktop shortcut | Windows, macOS: FMS 19.4 or earlier. Ubuntu: FMS 19.6 |
+| `Load Previous Configuration` | 0 | Set to 1 to use the settings that a previous installation left behind | Windows: FMS 2023 (20.1). macOS: FMS 2024 (21.0). Ubuntu: FMS 2024 (21.1) |
+| `Filter Databases` | 1 | 1 = users only see the databases that they have access to. 0 = users see all hosted databases | FMS 19.6 |
+| `Use HTTPS Tunneling` | 0 | Set to 1 to turn on HTTPS tunneling | Ubuntu: FMS 2024 (21.0). Windows, macOS: FMS 2024 (21.1) |
+| `Accessible Keyboard Navigation` | 0 | Set to 1 to turn on Accessible Keyboard Navigation for FileMaker WebDirect. See [Accessible Keyboard Navigation](#accessible-keyboard-navigation) | FMS 26.0.3 |
+| `Hide Accessible Keyboard Navigation` | 0 | Set to 1 to hide the Accessible Keyboard Navigation setting in the Admin Console. The setting is then off, also if `Accessible Keyboard Navigation=1` | FMS 26.0.3 |
 
-| Option | Default Value | Description | Version Introduced |
-|--------|---------------|-------------|-------------------|
-| `License Accepted` | 0 | Set to 1 to automatically accept the FileMaker Server license agreement during installation | FMS 18 |
-| `Organization` | (empty) | Organization name that will be associated with the FileMaker Server installation | - |
-| `Deployment Options` | 0 | Deployment configuration type (0=single machine, 1=multiple machines) | - |
-| `FileMaker Server User` | 0 | User account configuration for FileMaker Server service (0=system default, 1=custom user) | - |
-| `Admin Console User` | admin | Username for accessing the FileMaker Server Admin Console | - |
-| `Admin Console Password` | (empty) | Password for accessing the FileMaker Server Admin Console | - |
-| `Admin Console PIN` | (empty) | Four-digit PIN for command line interface (CLI) password reset | - |
-| `License Certificate Path` | (empty) | Full path to the FileMaker Server license certificate file (.fmcert) | - |
-| `Remove Sample Database` | 0 | Set to 1 to automatically remove the sample database after installation | FMS 2023 |
-| `Remove Desktop Shortcut` | 0 | Set to 1 to remove desktop shortcuts created during installation | FMS 2023 |
-| `Load Previous Configuration` | 0 | Set to 1 to restore previous FileMaker Server configuration settings | FMS 2023 |
-| `Filter Databases` | 0 | Set to 1 to enable database filtering during the installation process | FMS 2023 |
-| `Use HTTPS Tunneling` | 0 | Set to 1 to enable HTTPS tunneling for secure connections | FMS 2024 |
+#### Deployment Options
+
+| Value | What gets installed | Since |
+|-------|---------------------|-------|
+| 0 | FileMaker Server, on the primary machine | - |
+| 1 | A FileMaker WebDirect secondary machine | - |
+| 2 | The Claris AI Model Server | FMS 26.0.1 |
+| 3 | Only the FileMaker command-line tools | FMS 26.0.1 |
+
+#### FileMaker Server User
+
+The file has no option for the name and password of the other account, so `FileMaker Server User=1` doesn't work for an unattended installation on Ubuntu: the installer asks for the account. On macOS, a silent installation of a primary machine stops with an error. Leave the value at 0 for unattended installations.
+
+#### Accessible Keyboard Navigation
+
+On Ubuntu, the installer sets this option every time, also when you update FileMaker Server. If you turned the setting on in the Admin Console, set `Accessible Keyboard Navigation=1` in the file and use the file for the update too. Otherwise the update turns the setting off.
 
 ### Platform-Specific Options
 
 #### Windows Only
 
-| Option | Default Value | Description | Version Introduced |
-|--------|---------------|-------------|-------------------|
-| `Disable 8dot3 Name Creation` | 1 | Set to 1 to disable the creation of 8.3 format file names on Windows for improved performance | FMS 26.0.1 |
+| Option | Default | Description | Since |
+|--------|---------|-------------|-------|
+| `Disable 8dot3 Name Creation` | 1 | 1 = turn off the legacy 8.3 short file names in Windows, for security ([IIS short name vulnerability](https://support.claris.com/s/article/Mitigating-the-IIS-Shortname-Vulnerability-in-FileMaker-Server?language=en_US)). This is a setting of the whole machine. 1 is also used if the option is missing | FMS 22.0.4 and 21.1.7 |
 
 #### macOS and Windows Only
 
-| Option | Default Value | Description | Version Introduced |
-|--------|---------------|-------------|-------------------|
-| `Launch Deployment Assistant` | 1 | Set to 1 to automatically launch the Deployment Assistant after installation completes | - |
-| `Skip Dialogs` | 0 | Set to 1 to skip interactive installation dialogs and use configuration file values | - |
+| Option | Default | Description | Since |
+|--------|---------|-------------|-------|
+| `Organization` | (empty) | Organization name, exactly as on your software download page | - |
+| `Launch Deployment Assistant` | 1 | 1 = open the Admin Console after the installation | - |
+| `Skip Dialogs` | 0 | Set to 1 to skip the installer's dialogs and use the values in the file | - |
 
 #### Ubuntu/Linux Only
 
-| Option | Default Value | Description | Version Introduced |
-|--------|---------------|-------------|-------------------|
-| `Security Check` | 1 | Set to 1 to perform system security checks during installation (Linux-specific) | - |
-| `Swap File Size` | (varies) | Size of the swap file to create (e.g., "1G" for 1GB, "2G" for 2GB) | FMS 2024 |
-| `Swappiness` | 10 | Linux kernel swappiness parameter (0-200, controls swap file usage). See [official kernel documentation](https://askubuntu.com/a/103916) for detailed explanation of values | FMS 2024 |
-| `Preserve Firewall` | 0 | Set to 1 to preserve existing firewall settings during installation | - |
+| Option | Default | Description | Since |
+|--------|---------|-------------|-------|
+| `Security Check` | 1 | 1 = warn about an outdated Apache web server and ask whether to continue. Set to 0 for unattended installations | FMS 22.0.2, 21.1.6 and 20.3.5 |
+| `Swap File Size` | (empty) | Size of the swap file to create, for example `2G`. Empty = no swap file is created. Ignored if the machine already has swap space | FMS 2024 (21.0) |
+| `Swappiness` | 1 | How readily Linux moves memory to the swap file, from 0 to 200. Only used when the installer creates a swap file. The default was 10 before FMS 26.1.1. See the [Linux kernel documentation](https://docs.kernel.org/admin-guide/sysctl/vm.html#swappiness) | FMS 2024 (21.0) |
+| `Preserve Firewall` | 0 | 1 = leave the firewall as it is. 0 = a fresh installation turns on ufw. See [Preserve Firewall](#preserve-firewall) | FMS 26.0.1 |
+
+#### Preserve Firewall
+
+With `Preserve Firewall=0`, or without this option, a fresh installation turns on ufw, Ubuntu's firewall, even if you had turned ufw off. The installer opens the ports for FileMaker Server and the standard SSH port, 22.
+
+- Set the option to 1 if you use another firewall, such as an AWS security group, or if SSH uses another port than 22.
+- With `Preserve Firewall=1`, the installer doesn't open any ports. If ufw is already on, open the ports yourself.
+- An update that installs the new version over the old one leaves the firewall alone. Removing FileMaker Server first and then installing the new version counts as a fresh installation.
+- FMS 2024 and FMS 2025 don't have this option. They turn on ufw also when you update, unless firewalld is running.
+
+## Changes since FileMaker Server 22.0.4
+
+| Version | Change |
+|---------|--------|
+| 26.0.1 (June 2026) | `Preserve Firewall` is new (Ubuntu) |
+| 26.0.1 (June 2026) | `Deployment Options` accepts 2 (Claris AI Model Server) and 3 (command-line tools only) |
+| 26.0.1 (June 2026) | `FileMaker Server User` also works on Ubuntu |
+| 26.0.3 (September 2026) | `Accessible Keyboard Navigation` and `Hide Accessible Keyboard Navigation` are new (all platforms) |
+| 26.1.1 (December 2026) | The default for `Swappiness` is 1 instead of 10 (Ubuntu) |
+
+### Options That You Can Only Set With the File
+
+The installer has no dialog, checkbox, or question for these options. If you install or upgrade interactively without an Assisted Install file, you get the installer's default.
+
+| Option | Platform | Without the file |
+|--------|----------|------------------|
+| `Filter Databases` | All | On. You can change it later in the Admin Console |
+| `Use HTTPS Tunneling` | All | Off. You can change it later in the Admin Console |
+| `Remove Sample Database` | All | A new installation has the sample database |
+| `Remove Desktop Shortcut` | All | A new installation adds the shortcut |
+| `Accessible Keyboard Navigation` | All | Off. You can change it later in the Admin Console |
+| `Hide Accessible Keyboard Navigation` | All | The setting is visible in the Admin Console |
+| `Disable 8dot3 Name Creation` | Windows | 8.3 short names are turned off |
+| `Swap File Size` | Ubuntu | The installer asks whether to create a swap file, and picks the size itself |
+| `Swappiness` | Ubuntu | 1 |
+| `Security Check` | Ubuntu | The installer checks the version of Apache, and asks whether to continue if it is outdated |
+| `Preserve Firewall` | Ubuntu | A new installation turns on ufw. The installer only asks first if firewalld is running |
+
+### What an Upgrade Does With the File
+
+An upgrade here means installing the new version over the old one. If you remove FileMaker Server first, the next installation counts as a new installation and every option applies.
+
+- **Ubuntu**: `Accessible Keyboard Navigation`, `Hide Accessible Keyboard Navigation`, `Security Check`, and the swap options (if the machine has no swap space) apply. Set `Remove Sample Database=1`, otherwise an upgrade with the file puts back a sample database that you deleted. `Filter Databases`, `Use HTTPS Tunneling`, and the firewall stay as they are.
+- **Windows**: `Disable 8dot3 Name Creation`, `Remove Sample Database`, and `Remove Desktop Shortcut` apply. `Filter Databases`, `Use HTTPS Tunneling`, and the keyboard navigation options stay as they are.
+- **macOS**: The installer uses the choices saved by the previous installation, not the ones in the file.
+
+Claris doesn't document which options apply during an upgrade, so test an upgrade before you rely on this.
 
 ## Usage
 
@@ -79,7 +163,7 @@ Use the appropriate configuration file for your target platform:
 
 ### Cross-Platform Development
 
-For development or testing across multiple platforms, use `assisted_installer_unified.txt` which contains all available options. Note that platform-specific options will be ignored on platforms that don't support them.
+For installations on more than one platform, use `unified/Assisted Install.txt`, which contains all available options. Note that platform-specific options will be ignored on platforms that don't support them.
 
 ## Configuration Format
 
@@ -117,7 +201,7 @@ License Certificate Path=C:\Users\username\Downloads\LicenseCert.fmcert
 
 ## Notes
 
-- Empty values indicate that the option will use system defaults or prompt for user input
+- An empty value means that the installer uses its default or asks for the value
 - Boolean options use `0` for false and `1` for true
 - Platform-specific options are automatically ignored on unsupported platforms
 - The unified file serves as a comprehensive reference for all available configuration options
@@ -128,10 +212,10 @@ License Certificate Path=C:\Users\username\Downloads\LicenseCert.fmcert
 - **Silent Installation**: For silent installations, `License Accepted=1` is required. If left at the default `0`, the installation will stop.
 - **Organization Name**: When specifying an organization, type the name exactly as it appears on the software download page.
 - **Multiple-Machine Deployments**: You need separate Assisted Install.txt files for the primary machine and FileMaker WebDirect secondary machines.
-- **Default Swap File Sizes**: Linux installations use default swap file sizes of 1GB, 2GB, and 4GB depending on available free space.
+- **Default Swap File Sizes**: Without an Assisted Install file, the Ubuntu installer asks whether to create a swap file and picks 1GB, 2GB, or 4GB depending on the free disk space. With an Assisted Install file, you only get a swap file if you fill in `Swap File Size`.
 - **Swappiness Values**: 
   - `0` = Avoid using swap file unless absolutely necessary
   - `100` = Equal cost between swap and filesystem paging (balanced)
   - `200` = Maximum swap usage preference
-  - Default is `10`
-  - Range is 0-200 (see [official kernel documentation](https://askubuntu.com/a/103916))
+  - Default is `1` since FileMaker Server 26.1.1, and `10` before that
+  - Range is 0-200 (see the [Linux kernel documentation](https://docs.kernel.org/admin-guide/sysctl/vm.html#swappiness))

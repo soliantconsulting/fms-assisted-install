@@ -1,0 +1,6 @@
+# The Ubuntu installer rejects a file with Windows line endings (CRLF).
+"unified/Assisted Install.txt" text eol=lf
+"Ubuntu/Assisted Install.txt" text eol=lf
+# Keep these two exactly as they are: CRLF on macOS, UTF-16 with CRLF on Windows.
+"macOS/Assisted Install.txt" -text
+"Windows/Assisted Install.txt" -text

@@ -32,10 +32,14 @@ Filter Databases=1
 
 Use HTTPS Tunneling=0
 
+Accessible Keyboard Navigation=0
+
+Hide Accessible Keyboard Navigation=0
+
 Disable 8dot3 Name Creation=1
 
 Swap File Size=
 
-Swappiness=10
+Swappiness=1
 
 Preserve Firewall=0
